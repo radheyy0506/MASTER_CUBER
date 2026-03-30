@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Cuber | Definitive Visual Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --neon-pink: #ff007f;
+            --neon-blue: #00f2ff;
+            --deep-space: #1a1a2e;
+            --electric-purple: #5a189a;
+            --cube-yellow: #ffcc00;
+            --cube-green: #39ff14;
+            --bg-color: var(--deep-space);
+            --text-color: #ffffff;
+            --card-bg: rgba(255, 255, 255, 0.07);
+            --quote-bg: rgba(0, 0, 0, 0.5);
+            --quote-text: #ffffff;
+            --faq-bg: linear-gradient(45deg, #1a1a2e, #3a0ca3);
+            --nav-bg: rgba(26, 26, 46, 0.95);
+        }
+
+        body.light-mode {
+            --bg-color: #f0f2f5;
+            --text-color: #1a1a2e;
+            --card-bg: #ffffff;
+            --electric-purple: #a29bfe; 
+            --quote-bg: #ffffff;
+            --quote-text: #2d3436;
+            --faq-bg: linear-gradient(45deg, #ff9a9e 0%, #fad0c4 99%, #fad0c4 100%);
+            --nav-bg: rgba(255, 255, 255, 0.95);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+        
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: all 0.4s ease;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, .logo { font-family: 'Bungee', cursive; text-transform: uppercase; line-height: 1.1; }
+
+        /* --- STICKY NAVIGATION --- */
+        nav {
+            position: sticky;
+            top: 0;
+            width: 100%;
+            background: var(--nav-bg);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 5%;
+            border-bottom: 4px solid var(--neon-blue);
+            z-index: 1000;
+        }
+        .logo { font-size: 1.8rem; color: var(--neon-blue); text-shadow: 3px 3px 0 var(--neon-pink); }
+        .nav-right { display: flex; align-items: center; gap: 20px; }
+        .nav-links { display: flex; gap: 15px; list-style: none; }
+        .nav-links a { color: var(--text-color); text-decoration: none; font-weight: 800; font-size: 0.85rem; }
+
+        .toggle-btn { 
+            background: var(--neon-pink);
+            border: 3px solid white;
+            padding: 8px 15px;
+            font-family: 'Bungee';
+            cursor: pointer;
+            color: white;
+            border-radius: 12px;
+            box-shadow: 4px 4px 0 var(--neon-blue);
+        }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            padding: 100px 10%;
+            min-height: 85vh;
+            display: flex; 
+            align-items: center;
+            background: linear-gradient(135deg, var(--bg-color) 0%, var(--electric-purple) 100%);
+            clip-path: polygon(0 0, 100% 0, 100% 92%, 0 100%);
+            margin-bottom: -40px;
+        }
+        .hero-text { flex: 1.2; z-index: 2; }
+        .hero-text h1 { font-size: 4.5rem; color: white; text-shadow: 6px 6px 0 var(--neon-pink); margin-bottom: 25px; }
+        
+        .quote-box { 
+            background: var(--quote-bg); 
+            color: var(--quote-text);
+            padding: 20px;
+            border-left: 8px solid var(--cube-yellow);
+            margin-bottom: 30px;
+            border-radius: 0 15px 15px 0;
+            font-style: italic;
+            max-width: 500px;
+        }
+
+        .btn-main {
+            padding: 22px 50px; font-size: 1.6rem; font-family: 'Bungee';
+            background: var(--neon-pink); color: white; border: 4px solid white;
+            cursor: pointer; box-shadow: 10px 10px 0 var(--neon-blue); transition: 0.2s;
+        }
+        .btn-main:hover { transform: translate(-5px, -5px); box-shadow: 15px 15px 0 var(--cube-yellow); }
+
+        /* --- DIAGONAL INTERACTIVE CUBE --- */
+        .hero-visual { 
+            flex: 0.8; 
+            display: flex; 
+            justify-content: center; 
+            perspective: 1200px; 
+            cursor: grab;
+            user-select: none;
+        }
+        .hero-visual:active { cursor: grabbing; }
+
+        .cube-3d { 
+            width: 210px; 
+            height: 210px; 
+            position: relative; 
+            transform-style: preserve-3d; 
+            animation: diagonalRotate 20s infinite linear;
+            transition: transform 0.1s ease-out;
+        }
+
+        @keyframes diagonalRotate {
+            from { transform: rotateX(0deg) rotateY(0deg); }
+            to { transform: rotateX(360deg) rotateY(360deg); }
+        }
+
+        .cube-3d.manual {
+            animation: none; 
+        }
+
+        .face { 
+            position: absolute; 
+            width: 210px; 
+            height: 210px; 
+            border: 5px solid #000; 
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr); 
+            backface-visibility: visible;
+        }
+        .face div { border: 1px solid rgba(0,0,0,0.2); }
+
+        .front  { background: #ffffff; transform: translateZ(105px); }
+        .back   { background: var(--cube-yellow); transform: rotateY(180deg) translateZ(105px); }
+        .left   { background: #ff7700; transform: rotateY(-90deg) translateZ(105px); }
+        .right  { background: #ff0033; transform: rotateY(90deg) translateZ(105px); }
+        .top    { background: #0066ff; transform: rotateX(90deg) translateZ(105px); }
+        .bottom { background: var(--cube-green); transform: rotateX(-90deg) translateZ(105px); }
+
+        /* --- CONTENT SECTIONS --- */
+        #progress-section { padding: 80px 10%; background: var(--bg-color); border-top: 10px solid var(--neon-blue); }
+        .side-panel { background: rgba(255,255,255,0.05); border: 2px solid var(--neon-blue); border-radius: 20px; padding: 25px; margin-bottom: 20px; }
+        
+        .faq-section { padding: 80px 10%; background: var(--faq-bg); border-top: 10px solid var(--neon-pink); }
+        .faq-item { background: rgba(255, 255, 255, 0.95); margin-bottom: 20px; border: 4px solid var(--deep-space); border-radius: 20px; overflow: hidden; box-shadow: 8px 8px 0 var(--neon-blue); }
+        .faq-q { padding: 20px 30px; cursor: pointer; display: flex; justify-content: space-between; font-family: 'Bungee'; color: #1a1a2e; }
+        .faq-a { max-height: 0; overflow: hidden; transition: 0.5s ease; background: #fff; }
+        .faq-a p { padding: 20px 30px; color: #333; line-height: 1.6; }
+
+        /* --- CONTACT SECTION REDESIGN --- */
+        #contact-section { 
+            padding: 100px 10%; 
+            background: linear-gradient(180deg, var(--deep-space), #000); 
+            border-top: 10px solid var(--cube-green); 
+        }
+
+        .contact-header { text-align: center; margin-bottom: 60px; }
+        .contact-header h2 { font-size: 3rem; color: var(--cube-green); text-shadow: 4px 4px 0 var(--electric-purple); }
+
+        .contact-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); 
+            gap: 40px; 
+            max-width: 1200px; 
+            margin: 0 auto; 
+        }
+
+        .glass-card { 
+            background: rgba(255, 255, 255, 0.05); 
+            backdrop-filter: blur(15px); 
+            border: 2px solid rgba(0, 242, 255, 0.3); 
+            border-radius: 30px; 
+            padding: 40px; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            transition: 0.4s;
+        }
+        .glass-card:hover { transform: translateY(-10px); border-color: var(--neon-pink); }
+
+        .contact-item { display: flex; align-items: center; margin-bottom: 25px; gap: 15px; }
+        .contact-item i { font-size: 1.2rem; color: var(--neon-blue); width: 30px; text-align: center; }
+        .contact-item p { font-size: 1rem; color: #e2e8f0; }
+
+        .social-bar { display: flex; gap: 15px; margin-top: 30px; }
+        .social-icon { 
+            width: 50px; height: 50px; 
+            border-radius: 12px; 
+            background: var(--electric-purple); 
+            display: flex; align-items: center; justify-content: center; 
+            color: white; font-size: 1.5rem; text-decoration: none; 
+            transition: 0.3s; 
+            border: 2px solid transparent;
+        }
+        .social-icon:hover { background: var(--neon-pink); transform: scale(1.1); border-color: white; }
+
+        /* --- FEEDBACK FORM STYLES --- */
+        .feedback-form { display: flex; flex-direction: column; gap: 15px; text-align: left; }
+        .input-group { position: relative; width: 100%; }
+        .feedback-form input, .feedback-form textarea {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(0,0,0,0.3);
+            border: 2px solid var(--electric-purple);
+            border-radius: 10px;
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            transition: 0.3s;
+        }
+        .feedback-form input:focus, .feedback-form textarea:focus {
+            outline: none;
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+        .feedback-form button {
+            background: var(--neon-blue);
+            color: var(--deep-space);
+            font-family: 'Bungee';
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+        }
+        .feedback-form button:hover {
+            background: var(--neon-pink);
+            color: white;
+            transform: scale(1.02);
+            box-shadow: 0 0 15px var(--neon-pink);
+        }
+
+        footer { padding: 40px; text-align: center; background: #000; border-top: 5px solid var(--neon-pink); }
+
+        @media (max-width: 768px) {
+            .hero { flex-direction: column; text-align: center; }
+            .hero-text h1 { font-size: 3rem; }
+            .hero-visual { margin-top: 50px; }
+            .contact-header h2 { font-size: 2rem; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <div class="logo">MASTER CUBER</div>
+        <div class="nav-right">
+            <ul class="nav-links">
+                <li><a href="instructions.html">INSTRUCTIONS</a></li> 
+                <li><a href="#progress-section">PROGRESS</a></li>
+                <li><a href="#faq-section">FAQ</a></li>
+                <li><a href="#contact-section">CONTACT</a></li>
+            </ul>
+            <button class="toggle-btn" onclick="toggleMode()">🌓 THEME</button>
+        </div>
+    </nav>
+
+    <section class="hero" id="hero-section">
+        <div class="hero-text">
+            <h1>CRACK THE<br><span style="color: var(--neon-blue);">SECRET!</span></h1>
+            <div class="quote-box">
+                <p>“If you are curious, you will find the puzzles around you. If you are determined, you will solve them.” – Ernő Rubik</p>
+            </div>
+            <a href="choice.html" style="text-decoration: none;">
+                <button class="btn-main" onclick="celebrate()">START SOLVING 😄🔥</button>
+            </a>
+        </div>
+        
+        <div class="hero-visual" id="cube-container">
+            <div class="cube-3d" id="cube">
+                <div class="face front"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+                <div class="face back"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+                <div class="face left"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+                <div class="face right"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+                <div class="face top"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+                <div class="face bottom"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="progress-section">
+        <h2 style="text-align: center; color: var(--neon-blue); margin-bottom: 40px; font-size: 2.5rem;">SOLVER STATISTICS</h2>
+        <div class="side-panel" style="max-width: 800px; margin: 0 auto 40px; text-align: center;">
+            <h3 style="color: var(--cube-yellow); margin-bottom: 20px;">GRAND TOTAL</h3>
+            <div style="display: flex; justify-content: space-around;">
+                <div><span style="font-size: 0.8rem; opacity: 0.7;">Total Solves</span><br><span id="total-solves" style="font-family: 'Bungee'; color: var(--neon-pink); font-size: 1.5rem;">0</span></div>
+                <div><span style="font-size: 0.8rem; opacity: 0.7;">Progress</span><br><span id="global-percent" style="font-family: 'Bungee'; color: var(--neon-pink); font-size: 1.5rem;">0%</span></div>
+            </div>
+            <div style="background: #000; height: 12px; border-radius: 6px; margin-top: 20px; border: 1px solid var(--neon-blue); overflow: hidden;">
+                <div id="global-bar" style="background: var(--neon-pink); height: 100%; width: 0%; transition: 1s ease-out;"></div>
+            </div>
+        </div>
+        <div id="cube-stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;"></div>
+    </section>
+
+    <section class="faq-section" id="faq-section">
+        <h2 style="text-align: center; font-size: 2.5rem; margin-bottom: 50px; color: var(--cube-yellow);">Common Cubing Queries</h2>
+        <div class="faq-container">
+            <div class="faq-item">
+                <div class="faq-q">🧩 Can anyone learn to solve a Rubik's Cube? <span>[+]</span></div>
+                <div class="faq-a"><p>Absolutely! It's not about being a math genius; it's about pattern recognition and algorithms. Our Instructions section breaks it down step-by-step for anyone to follow.</p></div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q">⏱️ How can I improve my solving time? <span>[+]</span></div>
+                <div class="faq-a"><p>Once you know the beginner method, move to the Algorithm Library. Focus on "Finger Tricks" to turn the cube faster and practice your "look-ahead" to anticipate the next move.</p></div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q">📉 What is the "Reduction Method" for big cubes? <span>[+]</span></div>
+                <div class="faq-a"><p>For cubes like 4x4 or 5x5, we first solve the centers and pair the edges. This "reduces" the puzzle to a standard 3x3 format, which you then solve normally.</p></div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q">🛑 What are "Parity Errors" in 4x4 and 6x6? <span>[+]</span></div>
+                <div class="faq-a"><p>Parities are unique cases on even-layered cubes where a piece appears flipped or swapped in a way that is impossible on a 3x3. They require specific algorithms found in our library.</p></div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q">💻 How does the Master Cuber progress tracker work? <span>[+]</span></div>
+                <div class="faq-a"><p>Our "Lab" sections use your browser's local storage to keep track of your attempts and best times. Every time you finish a solve, your stats update automatically in the dashboard.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact-section">
+        <div class="contact-header">
+            <h2>📞 Get In Touch</h2>
+            <p>Have questions or want to collaborate? Connect with the Master Cuber team!</p>
+        </div>
+
+        <div class="contact-grid">
+            <div class="glass-card">
+                <h3>Founder Profile</h3>
+                <div style="margin-top: 25px;">
+                    <div class="contact-item">
+                        <i class="fa-solid fa-user"></i>
+                        <p>Miss Radhika Ravindra Janawekar</p>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fa-solid fa-envelope"></i>
+                        <p>radheyy0506@gmail.com</p>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fa-solid fa-phone"></i>
+                        <p>+91 8446166788</p>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fa-solid fa-location-dot"></i>
+                        <p>Ratnagiri, Maharashtra</p>
+                    </div>
+                </div>
+
+                <h4>🌐 Connect with me</h4>
+                <div class="social-bar">
+                    <a href="https://www.instagram.com/coderncuber?igsh=MTVtcTg5amw2Zm94Mg==" target="_blank" class="social-icon"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="https://youtube.com/@radhikajanawekar?si=nfHuhZEiQgdpYPdy" target="_blank" class="social-icon"><i class="fa-brands fa-youtube"></i></a>
+                    <a href="https://github.com/radheyy0506" target="_blank" class="social-icon"><i class="fa-brands fa-github"></i></a>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <h3>Share Your Thoughts</h3>
+                <p style="margin-bottom: 20px; font-size: 0.9rem; opacity: 0.8;">We'd love to hear your feedback or cubing stories!</p>
+                <form class="feedback-form" onsubmit="event.preventDefault(); alert('Thank you for your feedback, Radhika!');">
+                    <div class="input-group">
+                        <input type="text" placeholder="Your Name" required>
+                    </div>
+                    <div class="input-group">
+                        <input type="email" placeholder="Your Email" required>
+                    </div>
+                    <div class="input-group">
+                        <textarea rows="4" placeholder="How can we improve Master Cuber?" required></textarea>
+                    </div>
+                    <button type="submit">Send Message <i class="fa-solid fa-paper-plane"></i></button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <h1 style="color: var(--neon-pink); font-size: 1.2rem;">MASTER CUBER © 2026</h1>
+    </footer>
+
+    <script>
+        function toggleMode() { document.body.classList.toggle('light-mode'); }
+
+        const cube = document.getElementById('cube');
+        const container = document.getElementById('cube-container');
+        let isDragging = false;
+        let prevX, prevY;
+        let rotateX = 0, rotateY = 0;
+
+        container.addEventListener('mousedown', e => { 
+            isDragging = true; 
+            prevX = e.clientX; 
+            prevY = e.clientY; 
+            cube.classList.add('manual'); 
+        });
+
+        window.addEventListener('mouseup', () => isDragging = false);
+
+        window.addEventListener('mousemove', e => {
+            if (!isDragging) return;
+            let dx = e.clientX - prevX;
+            let dy = e.clientY - prevY;
+            rotateY += dx * 0.5;
+            rotateX -= dy * 0.5;
+            cube.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            prevX = e.clientX; prevY = e.clientY;
+        });
+
+        document.querySelectorAll('.faq-q').forEach(q => {
+            q.onclick = () => {
+                const a = q.nextElementSibling;
+                const isOpen = a.style.maxHeight;
+                document.querySelectorAll('.faq-a').forEach(ans => ans.style.maxHeight = null);
+                document.querySelectorAll('.faq-q span').forEach(s => s.innerText = '[+]');
+                if (!isOpen) {
+                    a.style.maxHeight = a.scrollHeight + "px";
+                    q.querySelector('span').innerText = '[-]';
+                }
+            }
+        });
+
+        function loadProgress() {
+            const grid = document.getElementById('cube-stats-grid');
+            const types = ["3x3", "4x4", "5x5", "6x6"];
+            let total = 0, completed = 0;
+            grid.innerHTML = ''; 
+            types.forEach(type => {
+                const att = localStorage.getItem(`attempts_${type}`) || 0;
+                const bestT = localStorage.getItem(`bestTime_${type}`);
+                let timeDisp = bestT ? `${Math.floor(bestT/60)}m ${bestT%60}s` : "--:--";
+                if (bestT) completed++;
+                total += parseInt(att);
+                grid.innerHTML += `<div style="background:rgba(255,255,255,0.05); border:1px solid var(--neon-blue); border-radius:15px; padding:15px; text-align:center;"><h3 style="font-size:0.9rem; color:var(--cube-yellow);">${type} Lab</h3><p style="font-size:0.7rem;">Best: ${timeDisp}</p></div>`;
+            });
+            document.getElementById('total-solves').innerText = total;
+            document.getElementById('global-percent').innerText = Math.round((completed/4)*100) + "%";
+            document.getElementById('global-bar').style.width = (completed/4)*100 + "%";
+        }
+
+        window.onload = loadProgress;
+        function celebrate() { confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } }); }
+    </script>
+</body>
+</html>

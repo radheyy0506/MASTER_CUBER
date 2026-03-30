@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Choose Your Challenge | Master Cuber</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #1a1a2e;
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+        h1 {
+            font-family: 'Bungee';
+            font-size: 3rem;
+            color: #00f2ff;
+            text-shadow: 4px 4px 0px #ff007f;
+            margin-bottom: 50px;
+            text-align: center;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            max-width: 600px;
+        }
+        .cube-option {
+            background: rgba(255, 255, 255, 0.07);
+            border: 4px solid #ffffff;
+            padding: 40px;
+            text-align: center;
+            text-decoration: none;
+            color: white;
+            font-family: 'Bungee';
+            font-size: 2rem;
+            border-radius: 20px;
+            box-shadow: 8px 8px 0px #00f2ff;
+            transition: 0.3s;
+        }
+        .cube-option:hover {
+            transform: translate(-5px, -5px);
+            box-shadow: 12px 12px 0px #ff007f;
+            background: #ff007f;
+        }
+        .back-link {
+            margin-top: 40px;
+            color: #39ff14;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        @media (max-width: 500px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>SELECT YOUR CUBE</h1>
+
+    <div class="grid">
+        <a href="3x3.html" class="cube-option">3x3</a>
+        <a href="4x4.html" class="cube-option">4x4</a>
+        <a href="5x5.html" class="cube-option">5x5</a>
+        <a href="6x6.html" class="cube-option">6x6</a>
+    </div>
+
+    <a href="homepage.html" class="back-link">← GO BACK</a>
+
+</body>
+</html>
